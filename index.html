@@ -1,55 +1,50 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <title>GeoTag Tool PRO</title>
+<meta charset="UTF-8" />
+<title>GeoTag Tool SEO PRO</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/piexifjs"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/piexifjs"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
-  <style>
-    body { font-family: Arial; background:#f5f7fb; display:flex; justify-content:center; padding:20px; }
-    .container { background:white; padding:20px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.1); width:420px; text-align:center; }
-    .dropzone { border:2px dashed #aaa; padding:20px; border-radius:12px; cursor:pointer; margin-bottom:15px; }
-    input { width:90%; padding:8px; margin:5px 0; border-radius:8px; border:1px solid #ccc; }
-    button { padding:10px 18px; border:none; border-radius:10px; background:#4CAF50; color:white; cursor:pointer; margin-top:10px; }
-    #map { height:200px; margin-top:10px; border-radius:10px; }
-    img { max-width:100%; margin-top:10px; border-radius:10px; }
-    .count { font-size:12px; color:#666; }
-  </style>
+<style>
+body{font-family:Arial;background:#0f172a;color:#e2e8f0;display:flex;justify-content:center;padding:20px}
+.container{background:#1e293b;padding:20px;border-radius:16px;width:420px;text-align:center}
+.dropzone{border:2px dashed #64748b;padding:20px;border-radius:12px;margin-bottom:15px;cursor:pointer}
+input{width:90%;padding:8px;margin:5px 0;border-radius:8px;border:none}
+button{padding:10px 18px;border:none;border-radius:10px;background:#22c55e;color:white;margin-top:10px;cursor:pointer}
+#map{height:200px;margin-top:10px;border-radius:10px}
+.count{font-size:12px;color:#94a3b8}
+</style>
 </head>
+
 <body>
-
 <div class="container">
-  <h2>📍 GeoTag Tool PRO+</h2>
+<h2>📍 GeoTag SEO PRO</h2>
 
-  <div class="dropzone" id="dropzone">Kéo & thả nhiều ảnh vào đây</div>
-  <div class="count" id="fileCount"></div>
+<div class="dropzone" id="dropzone">Kéo & thả nhiều ảnh</div>
+<div class="count" id="fileCount"></div>
 
-  <input type="text" id="fileName" placeholder="Tên ảnh (dùng cho metadata + file)" />
-  <input type="number" id="lat" placeholder="Latitude" />
-  <input type="number" id="lng" placeholder="Longitude" />
-  <input type="text" id="altText" placeholder="Alt text" />
+<input id="fileName" placeholder="Tên SEO (vd: da nang beach)" />
+<input id="lat" placeholder="Latitude" />
+<input id="lng" placeholder="Longitude" />
+<input id="altText" placeholder="Alt text (optional)" />
 
-  <button onclick="pickFolder()">Chọn thư mục lưu</button>
-
-  <div id="map"></div>
-
-  <button onclick="addGeoTag()">Xử lý & Lưu tất cả</button>
-
-  <img id="preview" />
+<button onclick="pickFolder()">Chọn thư mục</button>
+<div id="map"></div>
+<button onclick="processImages()">Xử lý & Lưu</button>
 </div>
 
 <script>
-let images = [];
+let images=[];
+let directoryHandle=null;
 let marker;
-let directoryHandle = null;
 
-// ===== MAP =====
-const map = L.map('map').setView([16.0544,108.2022],13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-map.on('click', e=>{
+// MAP
+const map=L.map('map').setView([16.05,108.2],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+map.on('click',e=>{
   const {lat,lng}=e.latlng;
   document.getElementById("lat").value=lat;
   document.getElementById("lng").value=lng;
@@ -57,24 +52,25 @@ map.on('click', e=>{
   marker=L.marker([lat,lng]).addTo(map);
 });
 
-// ===== PICK FOLDER =====
+// PICK FOLDER
 async function pickFolder(){
-  directoryHandle = await window.showDirectoryPicker();
-  alert("Đã chọn thư mục!");
+  directoryHandle=await window.showDirectoryPicker();
+  alert("Đã chọn thư mục");
 }
 
-// ===== DRAG DROP =====
+// DRAG DROP
 const dropzone=document.getElementById("dropzone");
-dropzone.addEventListener("dragover",e=>e.preventDefault());
-dropzone.addEventListener("drop",e=>{ e.preventDefault(); handleFiles(e.dataTransfer.files); });
-dropzone.addEventListener("click",()=>{
+dropzone.onclick=()=>{
   const input=document.createElement("input");
   input.type="file";
   input.accept="image/jpeg";
   input.multiple=true;
   input.onchange=e=>handleFiles(e.target.files);
   input.click();
-});
+};
+
+dropzone.ondrop=e=>{e.preventDefault();handleFiles(e.dataTransfer.files)};
+dropzone.ondragover=e=>e.preventDefault();
 
 function handleFiles(files){
   images=[];
@@ -82,14 +78,13 @@ function handleFiles(files){
     const reader=new FileReader();
     reader.onload=e=>{
       images.push({data:e.target.result,name:file.name});
-      document.getElementById("fileCount").innerText=`${images.length} ảnh`;
-      if(images.length===1) document.getElementById("preview").src=e.target.result;
+      fileCount.innerText=`${images.length} ảnh`;
     };
     reader.readAsDataURL(file);
   });
 }
 
-// ===== HELPERS =====
+// HELPERS
 function toDMS(deg){
   const d=Math.floor(deg);
   const m=Math.floor((deg-d)*60);
@@ -97,63 +92,76 @@ function toDMS(deg){
   return [[d,1],[m,1],[s*100,100]];
 }
 
-// encode Unicode → UTF-16LE (cho XP fields)
 function toUTF16LE(str){
-  const buf=[];
+  const out=[];
   for(let i=0;i<str.length;i++){
-    const code=str.charCodeAt(i);
-    buf.push(code & 0xff);
-    buf.push(code >> 8);
+    const c=str.charCodeAt(i);
+    out.push(c&255,c>>8);
   }
-  return buf;
+  return out;
 }
 
-// ===== MAIN =====
-async function addGeoTag(){
-  if(images.length===0) return alert("Chưa chọn ảnh");
+function slugify(str){
+  return str.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g,"-")
+    .replace(/^-|-$/g,"");
+}
+
+// MAIN
+async function processImages(){
+  if(images.length===0) return alert("Chưa có ảnh");
   if(!directoryHandle) return alert("Chưa chọn thư mục");
 
-  const latValue = parseFloat(document.getElementById("lat").value);
-  const lngValue = parseFloat(document.getElementById("lng").value);
-  const alt=altText.value || "";
-  const baseName=fileName.value || "image";
+  const latValue=parseFloat(lat.value);
+  const lngValue=parseFloat(lng.value);
+
+  let baseName=fileName.value || `photo-${latValue.toFixed(2)}-${lngValue.toFixed(2)}`;
+  baseName=slugify(baseName);
+
+  let index=1;
 
   for(let img of images){
+
+    const title=`${baseName}`;
+    const alt=altText.value || `${baseName} at ${latValue.toFixed(4)},${lngValue.toFixed(4)}`;
+
     let exifObj={"0th":{},"Exif":{},"GPS":{}};
 
-    // ===== TEXT META =====
-    exifObj["0th"][piexif.ImageIFD.ImageDescription]=alt;
-    exifObj["0th"][piexif.ImageIFD.XPTitle]=toUTF16LE(baseName);
-    exifObj["0th"][piexif.ImageIFD.XPSubject]=toUTF16LE(baseName);
-    exifObj["0th"][piexif.ImageIFD.XPKeywords]=toUTF16LE(baseName);
+    // SEO META
+    exifObj["0th"][piexif.ImageIFD.ImageDescription]=title;
+    exifObj["0th"][piexif.ImageIFD.XPTitle]=toUTF16LE(title);
+    exifObj["0th"][piexif.ImageIFD.XPSubject]=toUTF16LE(title);
+    exifObj["0th"][piexif.ImageIFD.XPKeywords]=toUTF16LE(title);
+    exifObj["Exif"][piexif.ExifIFD.UserComment]="ASCII\0\0\0"+title;
 
-    exifObj["Exif"][piexif.ExifIFD.UserComment]="ASCII\x00\x00\x00"+baseName;
+    // RATING
+    exifObj["0th"][0x4746]=5;
+    exifObj["0th"][0x4749]=100;
 
-    // Rating 5⭐
-    exifObj["0th"][0x4746]=5;        // Rating
-    exifObj["0th"][0x4749]=100;      // RatingPercent
-
-    // ===== GPS =====
-    exifObj.GPS[piexif.GPSIFD.GPSLatitudeRef] = latValue >= 0 ? "N" : "S";
-    exifObj.GPS[piexif.GPSIFD.GPSLatitude] = toDMS(Math.abs(latValue));
-    
-    exifObj.GPS[piexif.GPSIFD.GPSLongitudeRef] = lngValue >= 0 ? "E" : "W";
-    exifObj.GPS[piexif.GPSIFD.GPSLongitude] = toDMS(Math.abs(lngValue));
+    // GPS
+    exifObj.GPS[piexif.GPSIFD.GPSLatitudeRef]=latValue>=0?"N":"S";
+    exifObj.GPS[piexif.GPSIFD.GPSLatitude]=toDMS(Math.abs(latValue));
+    exifObj.GPS[piexif.GPSIFD.GPSLongitudeRef]=lngValue>=0?"E":"W";
+    exifObj.GPS[piexif.GPSIFD.GPSLongitude]=toDMS(Math.abs(lngValue));
 
     const exifBytes=piexif.dump(exifObj);
     const newData=piexif.insert(exifBytes,img.data);
 
     const ext=img.name.split('.').pop();
-    const newFileName=baseName+"_"+Date.now()+"."+ext;
+    const fileNameOut=`${baseName}-${index}.${ext}`;
 
     const blob=await (await fetch(newData)).blob();
-    const handle=await directoryHandle.getFileHandle(newFileName,{create:true});
+    const handle=await directoryHandle.getFileHandle(fileNameOut,{create:true});
     const writable=await handle.createWritable();
+
     await writable.write(blob);
     await writable.close();
+
+    index++;
   }
 
-  alert("Xong tất cả ảnh 🚀");
+  alert("✅ Xong! Chuẩn SEO luôn");
 }
 </script>
 
