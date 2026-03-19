@@ -113,8 +113,8 @@ async function addGeoTag(){
   if(images.length===0) return alert("Chưa chọn ảnh");
   if(!directoryHandle) return alert("Chưa chọn thư mục");
 
-  const lat=parseFloat(lat.value);
-  const lng=parseFloat(lng.value);
+  const latValue = parseFloat(document.getElementById("lat").value);
+  const lngValue = parseFloat(document.getElementById("lng").value);
   const alt=altText.value || "";
   const baseName=fileName.value || "image";
 
@@ -134,10 +134,11 @@ async function addGeoTag(){
     exifObj["0th"][0x4749]=100;      // RatingPercent
 
     // ===== GPS =====
-    exifObj.GPS[piexif.GPSIFD.GPSLatitudeRef]=lat>=0?"N":"S";
-    exifObj.GPS[piexif.GPSIFD.GPSLatitude]=toDMS(Math.abs(lat));
-    exifObj.GPS[piexif.GPSIFD.GPSLongitudeRef]=lng>=0?"E":"W";
-    exifObj.GPS[piexif.GPSIFD.GPSLongitude]=toDMS(Math.abs(lng));
+    exifObj.GPS[piexif.GPSIFD.GPSLatitudeRef] = latValue >= 0 ? "N" : "S";
+    exifObj.GPS[piexif.GPSIFD.GPSLatitude] = toDMS(Math.abs(latValue));
+    
+    exifObj.GPS[piexif.GPSIFD.GPSLongitudeRef] = lngValue >= 0 ? "E" : "W";
+    exifObj.GPS[piexif.GPSIFD.GPSLongitude] = toDMS(Math.abs(lngValue));
 
     const exifBytes=piexif.dump(exifObj);
     const newData=piexif.insert(exifBytes,img.data);
